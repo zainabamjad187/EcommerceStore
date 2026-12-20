@@ -3,5 +3,6 @@
     <File Path=".editorconfig" />
     <File Path=".gitignore" />
   </Folder>
+  <Project Path="EcommerceStore.Tests/EcommerceStore.Tests.csproj" />
   <Project Path="EcommerceStore/EcommerceStore.csproj" />
 </Solution>
