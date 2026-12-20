@@ -1,0 +1,187 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Dashboard Heading -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h2 style="color:#542D46; font-weight:700;">Admin Dashboard</h2>
+            <p class="text-muted mb-0">Welcome back! Manage your jewellery store.</p>
+        </div>
+
+        <span class="badge rounded-pill px-3 py-2"
+              style="background:#F7ECEB; color:#542D46;">
+            <i class="fas fa-crown me-1"></i> Administrator
+        </span>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100" style="border-radius:15px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2">Total Products</p>
+                            <h2 style="color:#542D46; font-weight:700;">@ViewBag.TotalProducts</h2>
+                        </div>
+                        <div class="rounded-circle p-3" style="background:#F7ECEB; color:#89566F;">
+                            <i class="fas fa-gem fa-2x"></i>
+                        </div>
+                    </div>
+                    <a asp-action="Products" class="small text-decoration-none" style="color:#89566F;">Manage Products →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100" style="border-radius:15px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2">Total Customers</p>
+                            <h2 style="color:#542D46; font-weight:700;">@ViewBag.TotalUsers</h2>
+                        </div>
+                        <div class="rounded-circle p-3" style="background:#F7ECEB; color:#89566F;">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                    <a asp-action="Users" class="small text-decoration-none" style="color:#89566F;">View Customers →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100" style="border-radius:15px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2">Total Orders</p>
+                            <h2 style="color:#542D46; font-weight:700;">@ViewBag.TotalOrders</h2>
+                        </div>
+                        <div class="rounded-circle p-3" style="background:#F7ECEB; color:#89566F;">
+                            <i class="fas fa-shopping-bag fa-2x"></i>
+                        </div>
+                    </div>
+                    <a asp-action="Orders" class="small text-decoration-none" style="color:#89566F;">View Orders →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100" style="border-radius:15px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2">Categories</p>
+                            <h2 style="color:#542D46; font-weight:700;">@ViewBag.TotalCategories</h2>
+                        </div>
+                        <div class="rounded-circle p-3" style="background:#F7ECEB; color:#89566F;">
+                            <i class="fas fa-layer-group fa-2x"></i>
+                        </div>
+                    </div>
+                    <a asp-action="Categories" class="small text-decoration-none" style="color:#89566F;">Manage Categories →</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Inventory Overview -->
+    <div class="card border-0 shadow-sm mb-4" style="border-radius:15px;">
+        <div class="card-body p-4">
+            <h5 class="mb-4" style="color:#542D46; font-weight:700;">
+                <i class="fas fa-boxes me-2"></i>Inventory Overview
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3" style="background:#F7ECEB;">
+                        <p class="text-muted mb-1">Low Stock Products</p>
+                        <h3 style="color:#89566F;">@ViewBag.LowStock</h3>
+                        <small class="text-muted">Stock quantity 1–5</small>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3" style="background:#FFF3E0;">
+                        <p class="text-muted mb-1">Out of Stock</p>
+                        <h3 class="text-danger">@ViewBag.OutOfStock</h3>
+                        <small class="text-muted">Products unavailable</small>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3" style="background:#EAF5EF;">
+                        <p class="text-muted mb-1">Pending Orders</p>
+                        <h3 class="text-success">@ViewBag.PendingOrders</h3>
+                        <small class="text-muted">Orders awaiting processing</small>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Management -->
+    <div class="card border-0 shadow-sm" style="border-radius:15px;">
+        <div class="card-body p-4">
+            <h5 class="mb-4" style="color:#542D46; font-weight:700;">
+                <i class="fas fa-cog me-2"></i>Store Management
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <a asp-action="Products" class="btn w-100 py-3 text-white"
+                       style="background:#542D46; border-radius:10px;">
+                        <i class="fas fa-gem me-2"></i> Products
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a asp-action="Categories" class="btn w-100 py-3 text-white"
+                       style="background:#89566F; border-radius:10px;">
+                        <i class="fas fa-layer-group me-2"></i> Categories
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a asp-action="Orders" class="btn w-100 py-3 text-white"
+                       style="background:#A66F85; border-radius:10px;">
+                        <i class="fas fa-shopping-bag me-2"></i> Orders
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a asp-action="Users" class="btn w-100 py-3 text-white"
+                       style="background:#382632; border-radius:10px;">
+                        <i class="fas fa-users me-2"></i> Customers
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a asp-action="Reviews" class="btn w-100 py-3 text-white"
+                       style="background:#A66F85; border-radius:10px;">
+                        <i class="fas fa-star me-2"></i> Manage Reviews
+                    </a>
+                </div>
+
+                <!-- NEW: Reports Button -->
+                <div class="col-md-3">
+                    <a asp-action="Reports" class="btn w-100 py-3 text-white"
+                       style="background:#382632; border-radius:10px;">
+                        <i class="fas fa-chart-bar me-2"></i> Manage Reports
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+

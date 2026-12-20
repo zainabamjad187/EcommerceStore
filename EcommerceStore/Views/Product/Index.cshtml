@@ -1,0 +1,742 @@
+﻿@model IEnumerable<EcommerceStore.Models.Product>
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Jewellery Collection";
+
+    decimal min = Convert.ToDecimal(ViewBag.MinimumPrice ?? 0m);
+    decimal max = Convert.ToDecimal(ViewBag.MaximumPrice ?? 10000m);
+
+    if (max <= min)
+    {
+        max = min + 1000m;
+    }
+
+    decimal selectedMin = Convert.ToDecimal(ViewBag.SelectedMinPrice ?? min);
+    decimal selectedMax = Convert.ToDecimal(ViewBag.SelectedMaxPrice ?? max);
+
+    selectedMin = Math.Clamp(selectedMin, min, max);
+    selectedMax = Math.Clamp(selectedMax, selectedMin, max);
+
+    var categories = ViewBag.Categories as IEnumerable<SelectListItem>
+                     ?? Enumerable.Empty<SelectListItem>();
+
+    var products = Model ?? Enumerable.Empty<EcommerceStore.Models.Product>();
+}
+
+<style>
+    :root {
+        --shop-plum: #382632;
+        --shop-mauve: #89566F;
+        --shop-rose: #E5B8B0;
+        --shop-pink: #F7ECEB;
+        --shop-cream: #FFF8F3;
+        --shop-text: #493944;
+    }
+
+    .shop-page {
+        color: var(--shop-text);
+        padding-bottom: 40px;
+    }
+
+    .shop-banner {
+        background: linear-gradient(120deg, #382632, #89566F, #B77B91);
+        color: white;
+        padding: 65px 20px;
+        text-align: center;
+        border-radius: 20px;
+        margin-bottom: 35px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 25px #38263225;
+    }
+
+        .shop-banner::before,
+        .shop-banner::after {
+            content: "✦";
+            position: absolute;
+            color: #E5B8B0;
+            font-size: 65px;
+            opacity: .5;
+        }
+
+        .shop-banner::before {
+            left: 8%;
+            top: 15px;
+        }
+
+        .shop-banner::after {
+            right: 8%;
+            bottom: 10px;
+        }
+
+        .shop-banner h1 {
+            font-size: clamp(28px, 4vw, 43px);
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .shop-banner p {
+            color: #F7ECEB;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+    .filter-box {
+        background: white;
+        padding: 25px;
+        border: 1px solid #EAD5D9;
+        border-radius: 18px;
+        box-shadow: 0 5px 22px #38263212;
+        position: sticky;
+        top: 20px;
+    }
+
+    .filter-title {
+        color: var(--shop-plum);
+        font-size: 21px;
+        font-weight: 700;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--shop-pink);
+        margin-bottom: 20px;
+    }
+
+    .filter-box label {
+        color: var(--shop-plum);
+        font-size: 14px;
+    }
+
+    .filter-box .form-control,
+    .filter-box .form-select {
+        border: 1px solid #E6CFD5;
+        border-radius: 9px;
+        padding: 11px;
+        color: var(--shop-text);
+        background-color: #FFFCFB;
+    }
+
+        .filter-box .form-control:focus,
+        .filter-box .form-select:focus {
+            border-color: var(--shop-mauve);
+            box-shadow: 0 0 0 3px #89566F20;
+        }
+
+    .filter-heading {
+        font-weight: 700;
+        color: var(--shop-mauve);
+        font-size: 16px;
+        margin: 18px 0 12px;
+    }
+
+    .price-input {
+        width: 100%;
+        padding: 9px;
+        border: 1px solid #E6CFD5;
+        border-radius: 8px;
+        color: var(--shop-text);
+        background: #FFFCFB;
+    }
+
+    .price-slider {
+        width: 100%;
+        accent-color: #89566F;
+        cursor: pointer;
+    }
+
+    .price-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--shop-mauve);
+    }
+
+    .mauve-btn {
+        background: #542D46;
+        color: white;
+        border: 1px solid #542D46;
+        border-radius: 9px;
+        padding: 11px;
+        font-weight: 600;
+        transition: .3s;
+    }
+
+        .mauve-btn:hover {
+            background: #382632;
+            border-color: #382632;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+    .clear-btn {
+        border: 1px solid var(--shop-mauve);
+        color: var(--shop-mauve);
+        border-radius: 9px;
+        padding: 10px;
+        font-weight: 600;
+    }
+
+        .clear-btn:hover {
+            background: var(--shop-pink);
+            color: var(--shop-plum);
+        }
+
+    .collection-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+        .collection-heading h3 {
+            color: var(--shop-plum);
+            font-weight: 700;
+            margin: 0;
+        }
+
+    .product-count {
+        background: var(--shop-pink);
+        color: var(--shop-mauve);
+        border-radius: 30px;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .product-card {
+        background: white;
+        border: 1px solid #F0DFE2;
+        border-radius: 16px;
+        overflow: hidden;
+        height: 100%;
+        transition: .35s;
+        box-shadow: 0 4px 15px #3826320D;
+    }
+
+        .product-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 12px 28px #38263220;
+            border-color: var(--shop-rose);
+        }
+
+    .product-image {
+        height: 230px;
+        width: 100%;
+        object-fit: cover;
+        background: var(--shop-pink);
+        transition: .4s;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.035);
+    }
+
+    .image-wrapper {
+        overflow: hidden;
+        background: var(--shop-pink);
+    }
+
+    /* Wishlist Heart Styling */
+    .product-image-container {
+        position: relative;
+    }
+
+    .wishlist-heart {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 50%;
+        background: white;
+        color: #89566F;
+        font-size: 23px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        box-shadow: 0 3px 10px #38263230;
+        transition: .3s;
+        z-index: 2;
+    }
+
+        .wishlist-heart:hover {
+            background: #89566F;
+            color: white;
+            transform: scale(1.12);
+        }
+
+    .no-image {
+        height: 230px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: var(--shop-pink);
+        color: var(--shop-mauve);
+        gap: 10px;
+    }
+
+        .no-image span {
+            font-size: 14px;
+        }
+
+    .product-card .card-body {
+        padding: 19px;
+    }
+
+    .product-card h5 {
+        color: var(--shop-plum);
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .product-description {
+        color: #887783;
+        font-size: 13px;
+        min-height: 38px;
+    }
+
+    .product-price {
+        color: var(--shop-mauve);
+        font-size: 21px;
+        font-weight: 700;
+        margin: 12px 0;
+    }
+
+    .stock-status {
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .details-btn {
+        background: white;
+        border: 1px solid var(--shop-mauve);
+        color: var(--shop-mauve);
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+        .details-btn:hover {
+            background: var(--shop-pink);
+            color: var(--shop-plum);
+        }
+
+    .empty-products {
+        background: var(--shop-pink);
+        padding: 60px 20px;
+        border-radius: 15px;
+        text-align: center;
+        color: var(--shop-mauve);
+    }
+
+        .empty-products .empty-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+    @@media (max-width: 768px) {
+        .shop-banner {
+            padding: 45px 15px;
+        }
+
+        .filter-box {
+            position: static;
+        }
+
+        .collection-heading {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="shop-page">
+
+    <!-- Banner -->
+    <div class="shop-banner">
+        <h1>Discover Your Perfect Jewellery</h1>
+        <p>✦ ELEGANCE • BEAUTY • TIMELESS STYLE ✦</p>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row">
+
+            <!-- FILTER SIDEBAR -->
+            <div class="col-lg-3 mb-4">
+                <div class="filter-box">
+
+                    <h4 class="filter-title">✦ Refine Your Search</h4>
+
+                    <form asp-controller="Product"
+                          asp-action="Index"
+                          method="get">
+
+                        <label class="fw-bold mb-2">Search Jewellery</label>
+
+                        <input type="text"
+                               name="search"
+                               value="@(ViewBag.Search ?? "")"
+                               class="form-control mb-3"
+                               placeholder="Search rings, bracelets..." />
+
+                        <label class="fw-bold mb-2">Choose Category</label>
+
+                        <select name="categoryId" class="form-select mb-3">
+                            <option value="">All Categories</option>
+
+                            @foreach (var category in categories)
+                            {
+                                <option value="@category.Value"
+                                        selected="@category.Selected">
+                                    @category.Text
+                                </option>
+                            }
+                        </select>
+
+                        <div class="filter-heading">♡ Price Range</div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="small mb-1">Minimum</label>
+
+                                <input type="number"
+                                       id="minPrice"
+                                       name="minPrice"
+                                       class="price-input"
+                                       min="@min"
+                                       max="@max"
+                                       value="@selectedMin" />
+                            </div>
+
+                            <div class="col-6">
+                                <label class="small mb-1">Maximum</label>
+
+                                <input type="number"
+                                       id="maxPrice"
+                                       name="maxPrice"
+                                       class="price-input"
+                                       min="@min"
+                                       max="@max"
+                                       value="@selectedMax" />
+                            </div>
+                        </div>
+
+                        <div class="price-label mb-1">
+                            Minimum: Rs. <span id="minLabel">@selectedMin</span>
+                        </div>
+
+                        <input type="range"
+                               id="minSlider"
+                               class="price-slider mb-3"
+                               min="@min"
+                               max="@max"
+                               step="100"
+                               value="@selectedMin" />
+
+                        <div class="price-label mb-1">
+                            Maximum: Rs. <span id="maxLabel">@selectedMax</span>
+                        </div>
+
+                        <input type="range"
+                               id="maxSlider"
+                               class="price-slider mb-3"
+                               min="@min"
+                               max="@max"
+                               step="100"
+                               value="@selectedMax" />
+
+                        <div class="filter-heading">↕ Sort Products</div>
+
+                        <select name="sortBy" class="form-select mb-4">
+                            <option value=""
+                                    selected="@(ViewBag.SortBy?.ToString() == "")">
+                                Default
+                            </option>
+
+                            <option value="low"
+                                    selected="@(ViewBag.SortBy?.ToString() == "low")">
+                                Price: Low to High
+                            </option>
+
+                            <option value="high"
+                                    selected="@(ViewBag.SortBy?.ToString() == "high")">
+                                Price: High to Low
+                            </option>
+
+                            <option value="newest"
+                                    selected="@(ViewBag.SortBy?.ToString() == "newest")">
+                                Newest Products
+                            </option>
+
+                            <option value="oldest"
+                                    selected="@(ViewBag.SortBy?.ToString() == "oldest")">
+                                Oldest Products
+                            </option>
+                        </select>
+
+                        <button type="submit" class="btn mauve-btn w-100 mb-2">
+                            Apply Filters
+                        </button>
+
+                        <a asp-controller="Product"
+                           asp-action="Index"
+                           class="btn clear-btn w-100">
+                            Clear Filters
+                        </a>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- PRODUCTS SECTION -->
+            <div class="col-lg-9">
+
+                <div class="collection-heading">
+                    <div>
+                        <h3>Our Jewellery Collection</h3>
+                        <small class="text-muted">
+                            Find something beautiful for every occasion.
+                        </small>
+                    </div>
+
+                    <span class="product-count">
+                        @products.Count() Products Found
+                    </span>
+                </div>
+
+                <div class="row">
+
+                    @foreach (var product in products)
+                    {
+                        <div class="col-md-6 col-xl-4 mb-4">
+                            <div class="card product-card">
+
+                                <!-- PRODUCT IMAGE + WISHLIST HEART -->
+                                <div class="image-wrapper product-image-container">
+
+                                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                    {
+                                        <img src="@product.ImageUrl"
+                                             class="product-image"
+                                             alt="@(product.ProductName ?? "Jewellery")" />
+                                    }
+                                    else
+                                    {
+                                        <div class="no-image">
+                                            <span style="font-size:38px;">✧</span>
+                                            <span>Jewellery Image</span>
+                                        </div>
+                                    }
+
+                                    <!-- Wishlist Form -->
+                                    <form asp-controller="Wishlist"
+                                          asp-action="AddToWishlist"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="productId"
+                                               value="@product.ProductId" />
+
+                                        <button type="submit"
+                                                class="wishlist-heart"
+                                                title="Add to Wishlist"
+                                                aria-label="Add to Wishlist">
+
+                                            ♥
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                                <div class="card-body">
+                                    <h5>@product.ProductName</h5>
+
+                                    <p class="product-description">
+                                        @product.Description
+                                    </p>
+
+                                    <div class="product-price">
+                                        Rs. @product.Price.ToString("N0")
+                                    </div>
+
+                                    <div class="stock-status">
+                                        @if (product.StockQuantity > 0)
+                                        {
+                                            <span class="text-success">
+                                                <i class="fas fa-check-circle"></i>
+                                                In Stock (@product.StockQuantity available)
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger">
+                                                <i class="fas fa-times-circle"></i>
+                                                Out of Stock
+                                            </span>
+                                        }
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+
+                                        <a asp-controller="Product"
+                                           asp-action="Details"
+                                           asp-route-id="@product.ProductId"
+                                           class="btn details-btn btn-sm flex-fill">
+                                            Details
+                                        </a>
+
+                                        @if (product.StockQuantity > 0)
+                                        {
+                                            <form asp-controller="Cart"
+                                                  asp-action="AddToCart"
+                                                  method="post"
+                                                  class="flex-fill">
+
+                                                <input type="hidden"
+                                                       name="productId"
+                                                       value="@product.ProductId" />
+
+                                                <button type="submit"
+                                                        class="btn mauve-btn btn-sm w-100">
+                                                    Add to Cart
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-secondary btn-sm flex-fill"
+                                                    disabled>
+                                                Out of Stock
+                                            </button>
+                                        }
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @if (!products.Any())
+                    {
+                        <div class="col-12">
+                            <div class="empty-products">
+                                <div class="empty-icon">✧</div>
+                                <h4>No Products Found</h4>
+                                <p>
+                                    Try changing your filters to explore more jewellery.
+                                </p>
+
+                                <a asp-controller="Product"
+                                   asp-action="Index"
+                                   class="btn mauve-btn mt-2">
+                                    View All Products
+                                </a>
+                            </div>
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        function setupPriceFilter() {
+
+            const minSliderElement = document.getElementById("minSlider");
+            const maxSliderElement = document.getElementById("maxSlider");
+            const minInputElement = document.getElementById("minPrice");
+            const maxInputElement = document.getElementById("maxPrice");
+            const minLabelElement = document.getElementById("minLabel");
+            const maxLabelElement = document.getElementById("maxLabel");
+
+            if (!(minSliderElement instanceof HTMLInputElement)) return;
+            if (!(maxSliderElement instanceof HTMLInputElement)) return;
+            if (!(minInputElement instanceof HTMLInputElement)) return;
+            if (!(maxInputElement instanceof HTMLInputElement)) return;
+            if (!(minLabelElement instanceof HTMLElement)) return;
+            if (!(maxLabelElement instanceof HTMLElement)) return;
+
+            const minSlider = minSliderElement;
+            const maxSlider = maxSliderElement;
+            const minInput = minInputElement;
+            const maxInput = maxInputElement;
+            const minLabel = minLabelElement;
+            const maxLabel = maxLabelElement;
+
+            function updateMin(value = "") {
+                let newMin = Number(value);
+
+                if (!Number.isFinite(newMin)) {
+                    newMin = Number(minSlider.min);
+                }
+
+                const lowerLimit = Number(minSlider.min);
+                const upperLimit = Number(maxSlider.value);
+
+                newMin = Math.max(lowerLimit, newMin);
+                newMin = Math.min(upperLimit, newMin);
+
+                minSlider.value = String(newMin);
+                minInput.value = String(newMin);
+                minLabel.textContent = String(newMin);
+            }
+
+            function updateMax(value = "") {
+                let newMax = Number(value);
+
+                if (!Number.isFinite(newMax)) {
+                    newMax = Number(maxSlider.max);
+                }
+
+                const lowerLimit = Number(minSlider.value);
+                const upperLimit = Number(maxSlider.max);
+
+                newMax = Math.min(upperLimit, newMax);
+                newMax = Math.max(lowerLimit, newMax);
+
+                maxSlider.value = String(newMax);
+                maxInput.value = String(newMax);
+                maxLabel.textContent = String(newMax);
+            }
+
+            minSlider.addEventListener("input", function () {
+                updateMin(minSlider.value);
+            });
+
+            maxSlider.addEventListener("input", function () {
+                updateMax(maxSlider.value);
+            });
+
+            minInput.addEventListener("input", function () {
+                updateMin(minInput.value);
+            });
+
+            minInput.addEventListener("change", function () {
+                updateMin(minInput.value);
+            });
+
+            maxInput.addEventListener("input", function () {
+                updateMax(maxInput.value);
+            });
+
+            maxInput.addEventListener("change", function () {
+                updateMax(maxInput.value);
+            });
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", setupPriceFilter);
+        } else {
+            setupPriceFilter();
+        }
+    })();
+</script>
+

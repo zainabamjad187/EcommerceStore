@@ -1,0 +1,167 @@
+﻿@model IEnumerable<EcommerceStore.Models.Order>
+
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div class="container py-5">
+
+    <h2 class="mb-4" style="color:#542D46;">
+        <i class="fas fa-box-open"></i> My Orders
+    </h2>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="card shadow-sm border-0 text-center p-5">
+
+            <i class="fas fa-shopping-bag fa-3x mb-3"
+               style="color:#D5B46A;"></i>
+
+            <h5>No Orders Yet!</h5>
+
+            <p class="text-muted">
+                You have not placed any orders yet.
+            </p>
+
+            <a asp-controller="Product"
+               asp-action="Index"
+               class="btn mx-auto"
+               style="background:#542D46;color:white;">
+                Start Shopping
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header text-white"
+                 style="background:#542D46;">
+
+                <h5 class="mb-0">Your Order History</h5>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead style="background:#F7ECEB;color:#542D46;">
+                            <tr>
+                                <th>Order Number</th>
+                                <th>Order Date</th>
+                                <th>Total Amount</th>
+                                <th>Payment Method</th>
+                                <th>Payment Status</th>
+                                <th>Order Status</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var order in Model)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <strong>
+                                            @(string.IsNullOrWhiteSpace(order.OrderNumber)
+                                                ? $"ORD-{order.OrderId}"
+                                                : order.OrderNumber)
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        @order.OrderDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        Rs. @order.TotalAmount.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        @order.PaymentMethod
+                                    </td>
+
+                                    <td>
+                                        @if (order.PaymentStatus == "Paid")
+                                        {
+                                            <span class="badge bg-success">
+                                                Paid
+                                            </span>
+                                        }
+                                        else if (order.PaymentStatus == "Failed")
+                                        {
+                                            <span class="badge bg-danger">
+                                                Failed
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                @(order.PaymentStatus ?? "Pending")
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (order.Status == "Delivered")
+                                        {
+                                            <span class="badge bg-success">
+                                                Delivered
+                                            </span>
+                                        }
+                                        else if (order.Status == "Cancelled")
+                                        {
+                                            <span class="badge bg-danger">
+                                                Cancelled
+                                            </span>
+                                        }
+                                        else if (order.Status == "Shipped")
+                                        {
+                                            <span class="badge bg-primary">
+                                                Shipped
+                                            </span>
+                                        }
+                                        else if (order.Status == "Processing")
+                                        {
+                                            <span class="badge bg-info text-dark">
+                                                Processing
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                @order.Status
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <a asp-action="Details"
+                                           asp-route-id="@order.OrderId"
+                                           class="btn btn-sm"
+                                           style="background:#542D46;color:white;">
+                                            View Details
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>

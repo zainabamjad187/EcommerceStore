@@ -1,0 +1,306 @@
+﻿@model EcommerceStore.Models.Order
+
+@using EcommerceStore.Models
+
+@{
+    ViewData["Title"] = "Order Details";
+
+    var details = ViewBag.OrderDetails as IEnumerable<OrderDetail>;
+}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+
+        <h2 style="color:#542D46;">
+            <i class="fas fa-receipt"></i> Order Details
+        </h2>
+
+        <a asp-action="Index"
+           class="btn"
+           style="background:#542D46;color:white;">
+
+            <i class="fas fa-arrow-left"></i> Back to Orders
+
+        </a>
+
+    </div>
+
+    <!-- Order Information -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header text-white"
+             style="background:#542D46;">
+
+            <h5 class="mb-0">Order Information</h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+
+                    <strong>Order Number:</strong>
+
+                    <p>
+                        @(string.IsNullOrWhiteSpace(Model.OrderNumber)
+                            ? $"ORD-{Model.OrderId}"
+                            : Model.OrderNumber)
+                    </p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <strong>Order ID:</strong>
+
+                    <p>@Model.OrderId</p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <strong>Order Date:</strong>
+
+                    <p>
+                        @Model.OrderDate.ToString("dd MMM yyyy hh:mm tt")
+                    </p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <strong>Order Status:</strong>
+
+                    <p>
+
+                        @if (Model.Status == "Delivered")
+                        {
+                            <span class="badge bg-success">
+                                Delivered
+                            </span>
+                        }
+                        else if (Model.Status == "Cancelled")
+                        {
+                            <span class="badge bg-danger">
+                                Cancelled
+                            </span>
+                        }
+                        else if (Model.Status == "Shipped")
+                        {
+                            <span class="badge bg-primary">
+                                Shipped
+                            </span>
+                        }
+                        else if (Model.Status == "Processing")
+                        {
+                            <span class="badge bg-info text-dark">
+                                Processing
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">
+                                @Model.Status
+                            </span>
+                        }
+
+                    </p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <strong>Payment Method:</strong>
+
+                    <p>@Model.PaymentMethod</p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <strong>Payment Status:</strong>
+
+                    <p>
+
+                        @if (Model.PaymentStatus == "Paid")
+                        {
+                            <span class="badge bg-success">
+                                Paid
+                            </span>
+                        }
+                        else if (Model.PaymentStatus == "Failed")
+                        {
+                            <span class="badge bg-danger">
+                                Failed
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">
+                                @(Model.PaymentStatus ?? "Pending")
+                            </span>
+                        }
+
+                    </p>
+
+                </div>
+
+                <div class="col-md-12">
+
+                    <hr />
+
+                    <h5 style="color:#542D46;">
+                        Total Amount: Rs. @Model.TotalAmount.ToString("N2")
+                    </h5>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Delivery Address -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header text-white"
+             style="background:#542D46;">
+
+            <h5 class="mb-0">
+
+                <i class="fas fa-map-marker-alt"></i>
+                Delivery Address
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.Address != null)
+            {
+                <p>
+                    <strong>Full Address:</strong>
+                    @Model.Address.FullAddress
+                </p>
+
+                <p>
+                    <strong>City:</strong>
+                    @Model.Address.City
+                </p>
+
+                <p>
+                    <strong>Postal Code:</strong>
+                    @Model.Address.PostalCode
+                </p>
+
+                <p>
+                    <strong>Country:</strong>
+                    @Model.Address.Country
+                </p>
+            }
+            else
+            {
+                <p class="text-muted">
+                    Delivery address is not available.
+                </p>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- Ordered Products -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header text-white"
+             style="background:#542D46;">
+
+            <h5 class="mb-0">
+
+                <i class="fas fa-gem"></i>
+                Ordered Products
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            @if (details != null && details.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead style="background:#F7ECEB;color:#542D46;">
+
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Subtotal</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in details)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @(item.Product?.ProductName ?? "Product Unavailable")
+                                    </td>
+
+                                    <td>
+                                        @item.Quantity
+                                    </td>
+
+                                    <td>
+                                        Rs. @item.Price.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        Rs. @((item.Quantity * item.Price).ToString("N2"))
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">
+                    No products found in this order.
+                </p>
+            }
+
+            <hr />
+
+            <div class="text-end">
+
+                <h5 style="color:#542D46;">
+                    Grand Total: Rs. @Model.TotalAmount.ToString("N2")
+                </h5>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

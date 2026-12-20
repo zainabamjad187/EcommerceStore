@@ -1,0 +1,269 @@
+﻿@{
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+
+    var isAdminPage =
+        ViewContext.RouteData.Values["controller"]?.ToString() == "Admin";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Luxe Jewellery</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/EcommerceStore.styles.css" asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+</head>
+
+<body>
+
+    @if (isAdmin)
+    {
+        <div class="admin-wrapper">
+
+            <aside class="admin-sidebar">
+
+                <div class="admin-brand">
+                    <i class="fas fa-gem"></i>
+                    <span>JEWELRY</span>
+                </div>
+
+                <p class="sidebar-label">MAIN MENU</p>
+
+                <a asp-controller="Admin" asp-action="Index" class="sidebar-link">
+                    <i class="fas fa-chart-pie"></i> Dashboard
+                </a>
+
+                <a asp-controller="Admin" asp-action="Products" class="sidebar-link">
+                    <i class="fas fa-gem"></i> Products
+                </a>
+
+                <a asp-controller="Admin" asp-action="Categories" class="sidebar-link">
+                    <i class="fas fa-list"></i> Categories
+                </a>
+
+                <a asp-controller="Admin" asp-action="Orders" class="sidebar-link">
+                    <i class="fas fa-shopping-bag"></i> Orders
+                </a>
+
+                <a asp-controller="Admin" asp-action="Users" class="sidebar-link">
+                    <i class="fas fa-users"></i> Customers
+                </a>
+
+                <p class="sidebar-label">STORE</p>
+
+                <a asp-controller="Home" asp-action="Index" class="sidebar-link">
+                    <i class="fas fa-store"></i> Visit Store
+                </a>
+
+                <a asp-controller="Home" asp-action="About" class="sidebar-link">
+                    <i class="fas fa-info-circle"></i> About Us
+                </a>
+
+                <a asp-controller="Home" asp-action="Contact" class="sidebar-link">
+                    <i class="fas fa-envelope"></i> Contact Us
+                </a>
+
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post"
+                      class="mt-2">
+
+                    <button type="submit"
+                            class="sidebar-link logout-link border-0 bg-transparent w-100 text-start">
+
+                        <i class="fas fa-sign-out-alt"></i> Logout
+
+                    </button>
+
+                </form>
+
+            </aside>
+
+            <main class="admin-main">
+
+                <div class="admin-topbar">
+
+                    <div>
+                        <h5>Jewellery Store Management</h5>
+                        <small>Welcome to your admin panel</small>
+                    </div>
+
+                    <span class="admin-badge">
+                        <i class="fas fa-user-shield"></i>
+                        Administrator
+                    </span>
+
+                </div>
+
+                <div class="admin-content">
+                    @RenderBody()
+                </div>
+
+            </main>
+
+        </div>
+    }
+    else
+    {
+        <header>
+
+            <nav class="navbar navbar-expand-lg customer-navbar">
+
+                <div class="container">
+
+                    <a class="navbar-brand"
+                       asp-controller="Home"
+                       asp-action="Index">
+
+                        <i class="fas fa-gem"></i> LUXE JEWELLERY
+
+                    </a>
+
+                    <button class="navbar-toggler"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#mainNavbar">
+
+                        <span class="navbar-toggler-icon"></span>
+
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="mainNavbar">
+
+                        <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Home"
+                                   asp-action="Index">Home</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Product"
+                                   asp-action="Index">Products</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Home"
+                                   asp-action="About">About Us</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Home"
+                                   asp-action="Contact">Contact Us</a>
+                            </li>
+
+                            @if (isLoggedIn && !isAdmin)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Cart"
+                                       asp-action="Index">Cart</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Wishlist"
+                                       asp-action="Index">Wishlist</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Order"
+                                       asp-action="Index">My Orders</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Account"
+                                       asp-action="Profile">
+
+                                        <i class="fas fa-user-circle"></i>
+                                        My Profile
+
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+
+                                    <form asp-controller="Account"
+                                          asp-action="Logout"
+                                          method="post">
+
+                                        <button type="submit"
+                                                class="nav-link btn btn-link">
+
+                                            Logout
+
+                                        </button>
+
+                                    </form>
+
+                                </li>
+                            }
+                            else if (!isLoggedIn)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Account"
+                                       asp-action="Login">Login</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link gold-button"
+                                       asp-controller="Account"
+                                       asp-action="Register">Register</a>
+                                </li>
+                            }
+
+                        </ul>
+
+                    </div>
+
+                </div>
+
+            </nav>
+
+        </header>
+
+        <main class="customer-main">
+            @RenderBody()
+        </main>
+
+        <footer class="customer-footer">
+
+            <div class="container text-center">
+
+                <h4>
+                    <i class="fas fa-gem"></i> LUXE JEWELLERY
+                </h4>
+
+                <p>Elegance that lasts forever.</p>
+
+                <small>© 2026 Luxe Jewellery. All Rights Reserved.</small>
+
+            </div>
+
+        </footer>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

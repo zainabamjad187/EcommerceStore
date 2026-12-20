@@ -1,0 +1,196 @@
+﻿
+@model IEnumerable<EcommerceStore.Models.Order>
+
+@{
+    ViewData["Title"] = "Manage Orders";
+}
+
+<div class="container py-5">
+
+    <h2 class="mb-2" style="color:#542D46;">
+        <i class="fas fa-boxes"></i> Manage Orders
+    </h2>
+
+    <p class="text-muted mb-4">
+        View customer orders, manage payments and update order status.
+    </p>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show">
+            @TempData["Message"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header text-white"
+             style="background:#542D46;">
+            <h5 class="mb-0">All Customer Orders</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead style="background:#F7ECEB;color:#542D46;">
+                        <tr>
+                            <th>Order Number</th>
+                            <th>Customer</th>
+                            <th>Order Date</th>
+                            <th>Total Amount</th>
+                            <th>Payment</th>
+                            <th>Payment Status</th>
+                            <th>Order Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var order in Model)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <strong>@order.OrderNumber</strong>
+                                    </td>
+
+                                    <td>
+                                        @(order.User?.FullName ?? "Customer")
+                                        <div class="small text-muted">
+                                            User ID: @order.UserId
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        @order.OrderDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        Rs. @order.TotalAmount.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        @order.PaymentMethod
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-warning text-dark">
+                                            @order.PaymentStatus
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @if (order.Status == "Delivered")
+                                        {
+                                            <span class="badge bg-success">
+                                                Delivered
+                                            </span>
+                                        }
+                                        else if (order.Status == "Cancelled")
+                                        {
+                                            <span class="badge bg-danger">
+                                                Cancelled
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-info text-dark">
+                                                @order.Status
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td style="min-width:170px;">
+
+                                        @if (order.Status == "Cancelled" ||
+                                             order.Status == "Delivered")
+                                        {
+                                            <span class="text-muted small">
+                                                Order closed
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="Admin"
+                                                  asp-action="UpdateOrderStatus"
+                                                  method="post">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@order.OrderId" />
+
+                                                <select name="status"
+                                                        class="form-select form-select-sm mb-2">
+
+                                                    <option value="Pending"
+                                                            selected="@(order.Status == "Pending")">
+                                                        Pending
+                                                    </option>
+
+                                                    <option value="Processing"
+                                                            selected="@(order.Status == "Processing")">
+                                                        Processing
+                                                    </option>
+
+                                                    <option value="Shipped"
+                                                            selected="@(order.Status == "Shipped")">
+                                                        Shipped
+                                                    </option>
+
+                                                    <option value="Delivered"
+                                                            selected="@(order.Status == "Delivered")">
+                                                        Delivered
+                                                    </option>
+
+                                                    <option value="Cancelled">
+                                                        Cancel Order
+                                                    </option>
+
+                                                </select>
+
+                                                <button type="submit"
+                                                        class="btn btn-sm w-100"
+                                                        style="background:#542D46;color:white;">
+                                                    Update Status
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-4">
+                                    No orders found.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>

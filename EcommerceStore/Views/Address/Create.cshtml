@@ -1,0 +1,122 @@
+﻿@{
+    ViewData["Title"] = "Add Address";
+}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-7">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body p-4">
+
+                    <h2 class="text-center mb-4">
+                        Add New Address
+                    </h2>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.Error
+                        </div>
+                    }
+
+                    <form asp-controller="Address"
+                          asp-action="Create"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Full Address
+                            </label>
+
+                            <textarea name="fullAddress"
+                                      class="form-control"
+                                      rows="3"
+                                      maxlength="500"
+                                      placeholder="Enter house number, street and area"
+                                      required>@(ViewBag.FullAddress ?? "")</textarea>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                City
+                            </label>
+
+                            <input type="text"
+                                   name="city"
+                                   class="form-control"
+                                   maxlength="100"
+                                   placeholder="Enter your city"
+                                   value="@ViewBag.City"
+                                   required />
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Postal Code
+                            </label>
+
+                            <input type="text"
+                                   name="postalCode"
+                                   class="form-control"
+                                   maxlength="20"
+                                   placeholder="Enter postal code"
+                                   value="@ViewBag.PostalCode"
+                                   required />
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Country
+                            </label>
+
+                            <input type="text"
+                                   name="country"
+                                   class="form-control"
+                                   maxlength="100"
+                                   value="@(ViewBag.Country ?? "Pakistan")"
+                                   required />
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="fas fa-save"></i>
+                            Save Address
+
+                        </button>
+
+                        <a asp-controller="Address"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            Cancel
+
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+

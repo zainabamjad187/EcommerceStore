@@ -1,0 +1,251 @@
+﻿@{
+    ViewData["Title"] = "Register";
+}
+
+<style>
+    .auth-page {
+        min-height: 80vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 35px 15px;
+        background: #FFF8F3;
+    }
+
+    .auth-card {
+        width: 100%;
+        max-width: 500px;
+        background: white;
+        padding: 35px;
+        border-radius: 20px;
+        border: 1px solid #EAD5D9;
+        box-shadow: 0 10px 35px #38263215;
+    }
+
+    .auth-icon {
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 15px;
+        border-radius: 50%;
+        background: #F7ECEB;
+        color: #89566F;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+    }
+
+    .auth-card h2 {
+        color: #382632;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .auth-subtitle {
+        color: #927D88;
+        text-align: center;
+        margin-bottom: 27px;
+    }
+
+    .auth-card .form-label {
+        color: #493944;
+        font-weight: 600;
+    }
+
+    .auth-card .form-control {
+        padding: 11px 12px;
+        border: 1px solid #E6CFD5;
+        border-radius: 9px;
+    }
+
+        .auth-card .form-control:focus {
+            border-color: #89566F;
+            box-shadow: 0 0 0 3px #89566F20;
+        }
+
+    .password-wrapper {
+        position: relative;
+    }
+
+        .password-wrapper input {
+            padding-right: 48px;
+        }
+
+    .password-toggle {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: #89566F;
+        cursor: pointer;
+        font-size: 18px;
+        padding: 5px;
+    }
+
+        .password-toggle:hover {
+            color: #382632;
+        }
+
+    .auth-btn {
+        width: 100%;
+        padding: 12px;
+        background: #89566F;
+        border: none;
+        border-radius: 9px;
+        color: white;
+        font-weight: 700;
+        transition: .3s;
+    }
+
+        .auth-btn:hover {
+            background: #382632;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+    .auth-link {
+        color: #89566F;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+        .auth-link:hover {
+            color: #382632;
+            text-decoration: underline;
+        }
+</style>
+
+<div class="auth-page">
+    <div class="auth-card">
+
+        <div class="auth-icon">♡</div>
+
+        <h2>Create Account</h2>
+        <p class="auth-subtitle">
+            Join us and discover beautiful jewellery.
+        </p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        <form asp-controller="Account"
+              asp-action="Register"
+              method="post">
+
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text"
+                       name="fullName"
+                       class="form-control"
+                       placeholder="Enter your full name"
+                       required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email Address</label>
+                <input type="email"
+                       name="email"
+                       class="form-control"
+                       placeholder="Enter your email"
+                       required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Phone Number</label>
+                <input type="tel"
+                       name="phone"
+                       class="form-control"
+                       placeholder="Enter your phone number"
+                       required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+
+                <div class="password-wrapper">
+                    <input type="password"
+                           id="registerPassword"
+                           name="password"
+                           class="form-control"
+                           placeholder="Create a password"
+                           required />
+
+                    <button type="button"
+                            class="password-toggle"
+                            onclick="togglePasswordVisibility('registerPassword', 'registerEye')"
+                            aria-label="Show password"
+                            title="Show password">
+                        <i class="fa-solid fa-eye" id="registerEye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Confirm Password</label>
+
+                <div class="password-wrapper">
+                    <input type="password"
+                           id="confirmPassword"
+                           name="confirmPassword"
+                           class="form-control"
+                           placeholder="Confirm your password"
+                           required />
+
+                    <button type="button"
+                            class="password-toggle"
+                            onclick="togglePasswordVisibility('confirmPassword', 'confirmEye')"
+                            aria-label="Show password"
+                            title="Show password">
+                        <i class="fa-solid fa-eye" id="confirmEye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn auth-btn">
+                Create Account
+            </button>
+
+        </form>
+
+        <p class="text-center mt-4 mb-0">
+            Already have an account?
+            <a asp-controller="Account"
+               asp-action="Login"
+               class="auth-link">Login Now</a>
+        </p>
+
+    </div>
+</div>
+
+<script>
+    function togglePasswordVisibility(inputId, iconId) {
+
+        const password = document.getElementById(inputId);
+        const eyeIcon = document.getElementById(iconId);
+
+        if (!password || !eyeIcon) {
+            return;
+        }
+
+        const isHidden = password.type === "password";
+
+        password.type = isHidden ? "text" : "password";
+
+        eyeIcon.classList.toggle("fa-eye", !isHidden);
+        eyeIcon.classList.toggle("fa-eye-slash", isHidden);
+
+        const button = eyeIcon.closest("button");
+
+        if (button) {
+            button.setAttribute("aria-label",
+                isHidden ? "Hide password" : "Show password");
+
+            button.title = isHidden ? "Hide password" : "Show password";
+        }
+    }
+</script>
+

@@ -1,0 +1,351 @@
+﻿@model EcommerceStore.Models.Product
+
+@{
+    ViewData["Title"] = "Product Details";
+
+    var reviews = ViewBag.Reviews as IEnumerable<EcommerceStore.Models.Review>
+                  ?? Enumerable.Empty<EcommerceStore.Models.Review>();
+
+    var myReview = ViewBag.MyReview as EcommerceStore.Models.Review;
+
+    double averageRating = ViewBag.AverageRating ?? 0;
+    int reviewCount = ViewBag.ReviewCount ?? 0;
+}
+
+<div class="container mt-4 mb-5">
+
+    <!-- Product Details -->
+    <div class="row g-4">
+
+        <div class="col-md-5">
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl"
+                     class="img-fluid rounded shadow-sm"
+                     alt="@Model.ProductName" />
+            }
+            else
+            {
+                <div class="bg-light rounded p-5 text-center">
+                    Product Image Not Available
+                </div>
+            }
+        </div>
+
+        <div class="col-md-7">
+
+            <h2>@Model.ProductName</h2>
+
+            <p>@Model.Description</p>
+
+            <h4 class="text-danger">
+                Price: Rs. @Model.Price.ToString("N2")
+            </h4>
+
+            <p><strong>Category:</strong> @Model.Category?.CategoryName</p>
+            <p><strong>Material:</strong> @Model.Material</p>
+            <p><strong>Purity:</strong> @Model.Purity</p>
+            <p><strong>Weight:</strong> @Model.Weight</p>
+            <p><strong>Size:</strong> @Model.Size</p>
+
+            <p>
+                <strong>Available Stock:</strong>
+                @Model.StockQuantity
+            </p>
+
+            @if (Model.StockQuantity > 0)
+            {
+                <form asp-controller="Cart"
+                      asp-action="AddToCart"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="productId"
+                           value="@Model.ProductId" />
+
+                    <button type="submit" class="btn btn-success">
+                        Add to Cart
+                    </button>
+
+                </form>
+            }
+            else
+            {
+                <button class="btn btn-secondary" disabled>
+                    Out of Stock
+                </button>
+            }
+
+        </div>
+
+    </div>
+
+    <hr class="my-5" />
+
+    <!-- Customer Reviews -->
+    <div class="reviews-section">
+
+        <h3 class="mb-3">Customer Reviews</h3>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <h4>
+                    @averageRating.ToString("0.0") / 5
+                    <span class="text-warning">★</span>
+                </h4>
+
+                <p class="text-muted mb-0">
+                    Based on @reviewCount approved review(s)
+                </p>
+
+            </div>
+        </div>
+
+        <!-- Success Message -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        <!-- Error Message -->
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["Error"]
+            </div>
+        }
+
+        <!-- Other Customers' Approved Reviews -->
+        @if (reviews.Any())
+        {
+            foreach (var review in reviews)
+            {
+                <div class="card mb-3 shadow-sm">
+
+                    <div class="card-body">
+
+                        <h6 class="mb-1">
+                            @(review.User?.FullName ?? "Customer")
+                        </h6>
+
+                        <div class="text-warning mb-2">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                if (i <= review.Rating)
+                                {
+                                    <span>★</span>
+                                }
+                                else
+                                {
+                                    <span class="text-secondary">☆</span>
+                                }
+                            }
+                        </div>
+
+                        <p class="mb-2">
+                            @review.Comment
+                        </p>
+
+                        <small class="text-muted">
+                            @review.ReviewDate.ToString("dd MMM yyyy")
+                        </small>
+
+                    </div>
+
+                </div>
+            }
+        }
+        else
+        {
+            <div class="alert alert-light border">
+                No approved reviews available for this product yet.
+            </div>
+        }
+
+        <hr class="my-4" />
+
+        <!-- Customer Review Form -->
+        <h4 class="mb-3">
+            @(myReview != null ? "Edit Your Review" : "Write a Review")
+        </h4>
+
+        @if (User.Identity?.IsAuthenticated == true &&
+             User.IsInRole("Customer"))
+        {
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    @if (myReview != null)
+                    {
+                        <!-- Edit Existing Review -->
+                        @if (!myReview.IsApproved)
+                        {
+                            <div class="alert alert-warning">
+                                Your review is awaiting Admin approval.
+                                You can edit it below.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info">
+                                You can edit your review.
+                                After editing, it will require Admin approval again.
+                            </div>
+                        }
+
+                        <form asp-controller="Product"
+                              asp-action="EditReview"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="reviewId"
+                                   value="@myReview.ReviewId" />
+
+                            <input type="hidden"
+                                   name="productId"
+                                   value="@Model.ProductId" />
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Your Rating
+                                </label>
+
+                                <select name="rating"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="5" selected="@(myReview.Rating == 5)">
+                                        5 - Excellent
+                                    </option>
+
+                                    <option value="4" selected="@(myReview.Rating == 4)">
+                                        4 - Very Good
+                                    </option>
+
+                                    <option value="3" selected="@(myReview.Rating == 3)">
+                                        3 - Good
+                                    </option>
+
+                                    <option value="2" selected="@(myReview.Rating == 2)">
+                                        2 - Fair
+                                    </option>
+
+                                    <option value="1" selected="@(myReview.Rating == 1)">
+                                        1 - Poor
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Your Comment
+                                </label>
+
+                                <textarea name="comment"
+                                          class="form-control"
+                                          rows="4"
+                                          maxlength="1000"
+                                          required>@myReview.Comment</textarea>
+
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-dark">
+                                Update Review
+                            </button>
+
+                        </form>
+                    }
+                    else
+                    {
+                        <!-- Submit New Review -->
+
+                        <form asp-controller="Product"
+                              asp-action="AddReview"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="productId"
+                                   value="@Model.ProductId" />
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Your Rating
+                                </label>
+
+                                <select name="rating"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="">Select Rating</option>
+                                    <option value="5">5 - Excellent</option>
+                                    <option value="4">4 - Very Good</option>
+                                    <option value="3">3 - Good</option>
+                                    <option value="2">2 - Fair</option>
+                                    <option value="1">1 - Poor</option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Your Comment
+                                </label>
+
+                                <textarea name="comment"
+                                          class="form-control"
+                                          rows="4"
+                                          maxlength="1000"
+                                          placeholder="Write your experience..."
+                                          required></textarea>
+
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-dark">
+                                Submit Review
+                            </button>
+
+                        </form>
+
+                        <small class="text-muted d-block mt-3">
+                            Your review will appear after Admin approval.
+                            Only customers with delivered orders can submit reviews.
+                        </small>
+                    }
+
+                </div>
+            </div>
+        }
+        else if (User.Identity?.IsAuthenticated != true)
+        {
+            <p>
+                Please
+                <a asp-controller="Account" asp-action="Login">
+                    Login
+                </a>
+                to write a review.
+            </p>
+        }
+
+    </div>
+
+</div>
+
+

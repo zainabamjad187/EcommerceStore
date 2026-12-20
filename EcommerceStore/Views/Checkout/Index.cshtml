@@ -1,0 +1,626 @@
+﻿@model IEnumerable<EcommerceStore.Models.CartItem>
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Checkout";
+
+    var cartItems = Model?.ToList()
+        ?? new List<EcommerceStore.Models.CartItem>();
+
+    var addresses = ViewBag.Addresses as IEnumerable<EcommerceStore.Models.Address>
+        ?? Enumerable.Empty<EcommerceStore.Models.Address>();
+
+    decimal total = cartItems
+        .Where(x => x.Product != null)
+        .Sum(x => x.Product.Price * x.Quantity);
+}
+
+<style>
+    .checkout-page {
+        padding-top: 45px;
+        padding-bottom: 55px;
+    }
+
+    .checkout-heading {
+        color: #542D46;
+        font-weight: 700;
+        margin-bottom: 30px;
+    }
+
+    .checkout-card {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    }
+
+    .checkout-card-header {
+        background: #542D46;
+        color: white;
+        padding: 17px 20px;
+    }
+
+    .checkout-card-body {
+        padding: 25px;
+    }
+
+    .checkout-product-image {
+        width: 65px;
+        height: 65px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-right: 12px;
+    }
+
+    .checkout-product-name {
+        color: #542D46;
+        font-weight: 600;
+    }
+
+    .checkout-total {
+        color: #542D46;
+        font-weight: 700;
+    }
+
+    .cod-box {
+        background: #FFF8F3;
+        border: 1px solid #D5B46A;
+        border-radius: 9px;
+        padding: 18px;
+    }
+
+    .address-label {
+        font-weight: 600;
+        color: #542D46;
+    }
+
+    .address-control {
+        border-radius: 7px;
+        padding: 11px;
+    }
+
+    .saved-address-card {
+        border: 1px solid #ddd;
+        border-radius: 9px;
+        padding: 15px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+        .saved-address-card:has(input:checked) {
+            border: 2px solid #89566F;
+            background: #FFF8F3;
+        }
+
+        .saved-address-card input {
+            accent-color: #542D46;
+        }
+
+    .place-order-btn {
+        background: #542D46;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 14px;
+        font-weight: 600;
+        width: 100%;
+        transition: 0.3s;
+    }
+
+        .place-order-btn:hover {
+            background: #704258;
+            color: white;
+        }
+
+    .empty-checkout {
+        background: white;
+        padding: 50px 20px;
+        text-align: center;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    }
+
+        .empty-checkout i {
+            font-size: 55px;
+            color: #89566F;
+            margin-bottom: 18px;
+        }
+</style>
+
+<div class="container checkout-page">
+
+    <h2 class="checkout-heading">
+        <i class="fas fa-shopping-bag"></i>
+        Checkout
+    </h2>
+
+    <!-- SUCCESS MESSAGE -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+    <!-- ERROR MESSAGE -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+    @if (!cartItems.Any())
+    {
+        <div class="empty-checkout">
+
+            <i class="fas fa-shopping-bag"></i>
+
+            <h3>Your Cart is Empty</h3>
+
+            <p class="text-muted">
+                Please add products before proceeding to checkout.
+            </p>
+
+            <a asp-controller="Product"
+               asp-action="Index"
+               class="btn text-white"
+               style="background:#542D46;">
+
+                <i class="fas fa-arrow-left"></i>
+                Shop Now
+
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <!-- ORDER SUMMARY -->
+
+            <div class="col-lg-6">
+
+                <div class="card checkout-card mb-4">
+
+                    <div class="checkout-card-header">
+
+                        <h5 class="mb-0">
+                            <i class="fas fa-receipt"></i>
+                            Order Summary
+                        </h5>
+
+                    </div>
+
+                    <div class="checkout-card-body">
+
+                        @foreach (var item in cartItems)
+                        {
+                            if (item.Product == null)
+                            {
+                                continue;
+                            }
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                                <div class="d-flex align-items-center">
+
+                                    @if (!string.IsNullOrWhiteSpace(item.Product.ImageUrl))
+                                    {
+                                        <img src="@item.Product.ImageUrl"
+                                             alt="@item.Product.ProductName"
+                                             class="checkout-product-image" />
+                                    }
+                                    else
+                                    {
+                                        <div class="checkout-product-image d-flex align-items-center justify-content-center"
+                                             style="background:#FFF8F3;color:#542D46;">
+
+                                            <i class="fas fa-gem fa-2x"></i>
+
+                                        </div>
+                                    }
+
+                                    <div>
+
+                                        <div class="checkout-product-name">
+                                            @item.Product.ProductName
+                                        </div>
+
+                                        <small class="text-muted">
+                                            Quantity: @item.Quantity
+                                        </small>
+
+                                        <br />
+
+                                        <small class="text-muted">
+                                            @(item.Product.Category?.CategoryName ?? "Jewellery")
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                                <strong>
+                                    Rs. @((item.Product.Price * item.Quantity).ToString("N2"))
+                                </strong>
+
+                            </div>
+
+                            <hr />
+                        }
+
+                        <!-- SUBTOTAL -->
+
+                        <div class="d-flex justify-content-between mb-3">
+
+                            <span>Subtotal</span>
+
+                            <strong>
+                                Rs. @total.ToString("N2")
+                            </strong>
+
+                        </div>
+
+                        <!-- DELIVERY CHARGES -->
+
+                        <div class="d-flex justify-content-between mb-3">
+
+                            <span>Delivery Charges</span>
+
+                            <strong class="text-success">
+                                Free
+                            </strong>
+
+                        </div>
+
+                        <hr />
+
+                        <!-- GRAND TOTAL -->
+
+                        <div class="d-flex justify-content-between">
+
+                            <h5 class="checkout-total">
+                                Grand Total
+                            </h5>
+
+                            <h5 class="checkout-total">
+                                Rs. @total.ToString("N2")
+                            </h5>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- PAYMENT METHOD -->
+
+                <div class="card checkout-card">
+
+                    <div class="checkout-card-header">
+
+                        <h5 class="mb-0">
+                            <i class="fas fa-credit-card"></i>
+                            Payment Method
+                        </h5>
+
+                    </div>
+
+                    <div class="checkout-card-body">
+
+                        <div class="cod-box">
+
+                            <div class="form-check">
+
+                                <input class="form-check-input"
+                                       type="radio"
+                                       checked
+                                       disabled />
+
+                                <label class="form-check-label fw-bold">
+
+                                    <i class="fas fa-money-bill-wave"
+                                       style="color:#542D46;"></i>
+
+                                    Cash on Delivery (COD)
+
+                                </label>
+
+                            </div>
+
+                            <p class="text-muted small mt-2 mb-0">
+
+                                Pay in cash when your jewellery order
+                                is delivered to your doorstep.
+
+                            </p>
+
+                        </div>
+
+                        <p class="small text-muted mt-3 mb-0">
+
+                            <i class="fas fa-lock"></i>
+
+                            No online payment is required at checkout.
+
+                        </p>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- DELIVERY ADDRESS -->
+
+            <div class="col-lg-6">
+
+                <div class="card checkout-card">
+
+                    <div class="checkout-card-header">
+
+                        <h5 class="mb-0">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Delivery Address
+                        </h5>
+
+                    </div>
+
+                    <div class="checkout-card-body">
+
+                        <form asp-controller="Checkout"
+                              asp-action="PlaceOrder"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <!-- SAVED ADDRESSES -->
+                            @if (addresses.Any())
+                            {
+                                <h6 class="address-label mb-3">
+                                    Select a Saved Address
+                                </h6>
+
+                                @foreach (var address in addresses)
+                                {
+                                    <label class="saved-address-card d-block">
+
+                                        <div class="d-flex align-items-start gap-2">
+
+                                            <input type="radio"
+                                                   name="addressId"
+                                                   value="@address.AddressId"
+                                                   class="saved-address-radio mt-1"
+                                                   required />
+
+                                            <div>
+
+                                                <strong>
+                                                    @address.City
+                                                </strong>
+
+                                                <p class="mb-1 text-muted">
+                                                    @address.FullAddress
+                                                </p>
+
+                                                <small class="text-muted">
+                                                    @address.City,
+                                                    @address.PostalCode,
+                                                    @address.Country
+                                                </small>
+
+                                            </div>
+
+                                        </div>
+
+                                    </label>
+                                }
+
+                                <hr />
+
+                                <label class="saved-address-card d-block">
+
+                                    <div class="d-flex align-items-center gap-2">
+
+                                        <input type="radio"
+                                               name="addressId"
+                                               value=""
+                                               id="newAddressRadio"
+                                               class="saved-address-radio"
+                                               required />
+
+                                        <strong class="address-label">
+                                            <i class="fas fa-plus-circle"></i>
+                                            Add a New Address
+                                        </strong>
+
+                                    </div>
+
+                                </label>
+                            }
+                            else
+                            {
+                                <input type="hidden"
+                                       name="addressId"
+                                       value="" />
+
+                                <h6 class="address-label mb-3">
+                                    Enter Your Delivery Address
+                                </h6>
+                            }
+
+                            <!-- NEW ADDRESS FIELDS -->
+
+                            <div id="newAddressFields">
+
+                                <div class="mb-3">
+
+                                    <label class="address-label mb-2">
+                                        Full Address *
+                                    </label>
+
+                                    <textarea name="fullAddress"
+                                              id="fullAddress"
+                                              class="form-control address-control"
+                                              rows="3"
+                                              maxlength="500"
+                                              placeholder="Enter your complete delivery address"
+                                              required></textarea>
+
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label class="address-label mb-2">
+                                        City *
+                                    </label>
+
+                                    <input type="text"
+                                           name="city"
+                                           id="city"
+                                           class="form-control address-control"
+                                           maxlength="100"
+                                           placeholder="Enter your city"
+                                           required />
+
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label class="address-label mb-2">
+                                        Postal Code
+                                    </label>
+
+                                    <input type="text"
+                                           name="postalCode"
+                                           id="postalCode"
+                                           class="form-control address-control"
+                                           maxlength="20"
+                                           placeholder="Enter postal code" />
+
+                                </div>
+
+                                <div class="mb-4">
+
+                                    <label class="address-label mb-2">
+                                        Country *
+                                    </label>
+
+                                    <input type="text"
+                                           name="country"
+                                           id="country"
+                                           class="form-control address-control"
+                                           value="Pakistan"
+                                           maxlength="100"
+                                           required />
+
+                                </div>
+
+                            </div>
+
+                            <!-- PLACE ORDER -->
+
+                            <button type="submit"
+                                    class="place-order-btn">
+
+                                <i class="fas fa-check-circle"></i>
+
+                                Place Order - Rs. @total.ToString("N2")
+
+                            </button>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const savedRadios = document.querySelectorAll(".saved-address-radio");
+
+        const newAddressFields = document.getElementById("newAddressFields");
+
+        const addressInputs = [
+            document.getElementById("fullAddress"),
+            document.getElementById("city"),
+            document.getElementById("postalCode"),
+            document.getElementById("country")
+        ];
+
+        function updateAddressFields() {
+
+            if (!newAddressFields) {
+                return;
+            }
+
+            let useNewAddress = true;
+
+            savedRadios.forEach(function (radio) {
+
+                if (radio instanceof HTMLInputElement) {
+
+                    if (radio.checked && radio.value !== "") {
+                        useNewAddress = false;
+                    }
+
+                }
+
+            });
+
+            newAddressFields.style.display =
+                useNewAddress ? "block" : "none";
+
+            addressInputs.forEach(function (input) {
+
+                if (input instanceof HTMLInputElement ||
+                    input instanceof HTMLTextAreaElement) {
+
+                    input.disabled = !useNewAddress;
+
+                    if (input.id !== "postalCode") {
+                        input.required = useNewAddress;
+                    }
+
+                }
+
+            });
+
+        }
+
+        savedRadios.forEach(function (radio) {
+
+            radio.addEventListener("change", updateAddressFields);
+
+        });
+
+        updateAddressFields();
+
+    });
+</script>
+
+
+
+

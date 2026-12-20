@@ -1,0 +1,320 @@
+﻿@model IEnumerable<EcommerceStore.Models.Review>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Manage Reviews";
+}
+
+<style>
+    .reviews-heading {
+        color: #542D46;
+        font-weight: 700;
+    }
+
+    .review-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        height: 100%;
+    }
+
+        .review-card .card-body {
+            padding: 25px;
+        }
+
+    .review-table thead th {
+        background: #542D46;
+        color: white;
+        padding: 15px;
+        white-space: nowrap;
+    }
+
+    .review-table tbody td {
+        padding: 14px;
+        vertical-align: middle;
+    }
+
+    .review-table tbody tr:hover {
+        background: #FFF8FA;
+    }
+
+    .review-star {
+        color: #D6A84B;
+        font-size: 18px;
+    }
+
+    .btn-approve {
+        background: #542D46;
+        color: white;
+        border: none;
+    }
+
+        .btn-approve:hover {
+            background: #89566F;
+            color: white;
+        }
+
+    .btn-reject {
+        background: #F7ECEB;
+        color: #542D46;
+        border: none;
+    }
+
+        .btn-reject:hover {
+            background: #EBD6DC;
+            color: #542D46;
+        }
+</style>
+
+<div class="container-fluid py-4">
+
+    <!-- Page Heading -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+        <div>
+            <h2 class="reviews-heading">
+                <i class="fas fa-star me-2"></i>
+                Manage Reviews
+            </h2>
+
+            <p class="text-muted mb-0">
+                Review and moderate customer feedback.
+            </p>
+        </div>
+
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="btn btn-outline-secondary mt-2">
+            <i class="fas fa-arrow-left me-1"></i>
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    <!-- Success Message -->
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show">
+            @TempData["Message"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <!-- Review Summary -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-6">
+            <div class="card review-card border-start border-warning border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+                            <p class="text-muted mb-2">
+                                Pending Reviews
+                            </p>
+
+                            <h2 class="reviews-heading">
+                                @ViewBag.PendingReviews
+                            </h2>
+                        </div>
+
+                        <div class="rounded-circle p-3"
+                             style="background:#FFF3E0; color:#C58A20;">
+                            <i class="fas fa-clock fa-2x"></i>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card review-card border-start border-success border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+                            <p class="text-muted mb-2">
+                                Approved Reviews
+                            </p>
+
+                            <h2 class="reviews-heading">
+                                @ViewBag.ApprovedReviews
+                            </h2>
+                        </div>
+
+                        <div class="rounded-circle p-3"
+                             style="background:#EAF5EF; color:#198754;">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Reviews Table -->
+    <div class="card review-card">
+
+        <div class="card-body">
+
+            <h5 class="reviews-heading mb-4">
+                Customer Reviews
+            </h5>
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No customer reviews are available yet.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover review-table">
+
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Rating</th>
+                                <th>Comment</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var review in Model)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <strong>
+                                            @(review.User?.FullName ?? "Unknown")
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        @(review.Product?.ProductName ?? "Unknown")
+                                    </td>
+
+                                    <td>
+                                        <span class="review-star">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= review.Rating)
+                                                {
+                                                    <span>★</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">☆</span>
+                                                }
+                                            }
+                                        </span>
+
+                                        <br />
+
+                                        <small class="text-muted">
+                                            @review.Rating / 5
+                                        </small>
+                                    </td>
+
+                                    <td style="min-width:180px; max-width:300px;">
+                                        @review.Comment
+                                    </td>
+
+                                    <td>
+                                        @review.ReviewDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        @if (review.IsApproved)
+                                        {
+                                            <span class="badge bg-success">
+                                                Approved
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Pending
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td style="min-width:130px;">
+
+                                        @if (!review.IsApproved)
+                                        {
+                                            <form asp-controller="Admin"
+                                                  asp-action="ApproveReview"
+                                                  method="post"
+                                                  class="mb-2">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@review.ReviewId" />
+
+                                                <button type="submit"
+                                                        class="btn btn-approve btn-sm w-100">
+
+                                                    <i class="fas fa-check me-1"></i>
+                                                    Approve
+
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                        <form asp-controller="Admin"
+                                              asp-action="RejectReview"
+                                              method="post"
+                                              onsubmit="return confirm('Are you sure you want to reject and delete this review?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@review.ReviewId" />
+
+                                            <button type="submit"
+                                                    class="btn btn-reject btn-sm w-100">
+
+                                                <i class="fas fa-trash me-1"></i>
+                                                Reject
+
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

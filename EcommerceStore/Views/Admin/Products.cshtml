@@ -1,0 +1,175 @@
+﻿@model IEnumerable<EcommerceStore.Models.Product>
+
+@{
+    ViewData["Title"] = "Manage Products";
+
+    int totalProducts = Model?.Count() ?? 0;
+    int lowStock = Model?.Count(p => p.StockQuantity > 0 && p.StockQuantity <= 5) ?? 0;
+    int outOfStock = Model?.Count(p => p.StockQuantity <= 0) ?? 0;
+    int inStock = Model?.Count(p => p.StockQuantity > 5) ?? 0;
+}
+
+<div class="container py-5">
+
+    <h2 class="mb-2" style="color:#542D46;">
+        <i class="fas fa-gem"></i> Manage Products
+    </h2>
+
+    <p class="text-muted mb-4">
+        Manage jewellery products and monitor inventory.
+    </p>
+
+    <a asp-controller="Product"
+       asp-action="Create"
+       class="btn mb-4"
+       style="background:#542D46;color:white;">
+        <i class="fas fa-plus"></i> Add New Product
+    </a>
+
+    <!-- Inventory Summary -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Total Products</h6>
+                <h3 style="color:#542D46;">@totalProducts</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">In Stock</h6>
+                <h3 class="text-success">@inStock</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Low Stock</h6>
+                <h3 class="text-warning">@lowStock</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Out of Stock</h6>
+                <h3 class="text-danger">@outOfStock</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Products Table -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header text-white"
+             style="background:#542D46;">
+            <h5 class="mb-0">Product Inventory</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead style="background:#F7ECEB;color:#542D46;">
+                        <tr>
+                            <th>ID</th>
+                            <th>Product Name</th>
+                            <th>Price</th>
+                            <th>Stock Quantity</th>
+                            <th>Inventory Status</th>
+                            <th>Category</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var product in Model)
+                            {
+                                <tr>
+
+                                    <td>@product.ProductId</td>
+
+                                    <td>
+                                        <strong>@product.ProductName</strong>
+                                    </td>
+
+                                    <td>
+                                        Rs. @product.Price.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        <strong>@product.StockQuantity</strong>
+                                    </td>
+
+                                    <td>
+                                        @if (product.StockQuantity <= 0)
+                                        {
+                                            <span class="badge bg-danger">
+                                                Out of Stock
+                                            </span>
+                                        }
+                                        else if (product.StockQuantity <= 5)
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Low Stock
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">
+                                                In Stock
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @product.Category?.CategoryName
+                                    </td>
+
+                                    <td style="min-width:130px;">
+
+                                        <a asp-controller="Product"
+                                           asp-action="Edit"
+                                           asp-route-id="@product.ProductId"
+                                           class="btn btn-warning btn-sm mb-1">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+
+                                        <a asp-controller="Product"
+                                           asp-action="Delete"
+                                           asp-route-id="@product.ProductId"
+                                           class="btn btn-danger btn-sm mb-1">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-4">
+                                    No products available.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+

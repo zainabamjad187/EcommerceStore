@@ -1,0 +1,438 @@
+﻿@model IEnumerable<EcommerceStore.Models.CartItem>
+
+@{
+    ViewData["Title"] = "Shopping Cart";
+
+    var cartItems = Model?.ToList()
+        ?? new List<EcommerceStore.Models.CartItem>();
+
+    decimal grandTotal = cartItems
+        .Where(x => x.Product != null)
+        .Sum(x => x.Product.Price * x.Quantity);
+}
+
+<style>
+    .cart-page {
+        padding: 45px 0;
+    }
+
+    .cart-heading {
+        color: #89566F;
+        font-weight: 700;
+        margin-bottom: 30px;
+    }
+
+    .cart-table {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    }
+
+        .cart-table thead {
+            background: #89566F;
+            color: white;
+        }
+
+        .cart-table th,
+        .cart-table td {
+            padding: 16px;
+            vertical-align: middle;
+        }
+
+    .cart-product-image {
+        width: 75px;
+        height: 75px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-right: 12px;
+    }
+
+    .cart-product-name {
+        font-weight: 600;
+        color: #513B49;
+    }
+
+    .cart-quantity-input {
+        width: 80px;
+        text-align: center;
+    }
+
+    .cart-update-btn {
+        background: #89566F;
+        color: white;
+        border: none;
+    }
+
+        .cart-update-btn:hover {
+            background: #704258;
+            color: white;
+        }
+
+    .cart-remove-btn {
+        border-radius: 6px;
+    }
+
+    .cart-summary {
+        background: #fff;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+        margin-top: 25px;
+    }
+
+    .cart-total {
+        color: #89566F;
+        font-weight: 700;
+    }
+
+    .checkout-btn {
+        background: #89566F;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 7px;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .checkout-btn:hover {
+            background: #704258;
+            color: white;
+        }
+
+    .continue-btn {
+        border: 1px solid #89566F;
+        color: #89566F;
+        padding: 10px 20px;
+        border-radius: 7px;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .continue-btn:hover {
+            background: #89566F;
+            color: white;
+        }
+
+    .empty-cart {
+        text-align: center;
+        padding: 55px 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+    }
+
+        .empty-cart i {
+            font-size: 55px;
+            color: #89566F;
+            margin-bottom: 18px;
+        }
+
+    @@media (max-width: 768px) {
+        .cart-table th,
+        .cart-table td {
+            padding: 10px;
+        }
+
+        .cart-product-image {
+            width: 55px;
+            height: 55px;
+        }
+    }
+</style>
+
+
+<div class="container cart-page">
+
+    <h2 class="cart-heading">
+        <i class="fas fa-shopping-cart"></i>
+        My Shopping Cart
+    </h2>
+
+
+    <!-- SUCCESS MESSAGE -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+
+    <!-- ERROR MESSAGE -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+
+    @if (!cartItems.Any())
+    {
+        <!-- EMPTY CART -->
+
+        <div class="empty-cart">
+
+            <i class="fas fa-shopping-bag"></i>
+
+            <h3>Your Shopping Cart is Empty</h3>
+
+            <p class="text-muted">
+                You haven't added any jewellery to your cart yet.
+            </p>
+
+            <a asp-controller="Product"
+               asp-action="Index"
+               class="continue-btn">
+
+                <i class="fas fa-arrow-left"></i>
+                Continue Shopping
+
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <!-- CART TABLE -->
+
+        <div class="table-responsive cart-table">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @foreach (var item in cartItems)
+                    {
+                        if (item.Product == null)
+                        {
+                            continue;
+                        }
+
+                        <tr>
+
+                            <!-- PRODUCT -->
+
+                            <td>
+
+                                <div class="d-flex align-items-center">
+
+                                    @if (!string.IsNullOrWhiteSpace(item.Product.ImageUrl))
+                                    {
+                                        <img src="@item.Product.ImageUrl"
+                                             alt="@item.Product.ProductName"
+                                             class="cart-product-image" />
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-gem cart-product-image d-flex align-items-center justify-content-center"
+                                           style="color:#89566F;background:#f5edf1;font-size:25px;">
+                                        </i>
+                                    }
+
+                                    <div>
+
+                                        <div class="cart-product-name">
+                                            @item.Product.ProductName
+                                        </div>
+
+                                        <small class="text-muted">
+                                            @(item.Product.Category?.CategoryName ?? "Jewellery")
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- PRICE -->
+
+                            <td>
+                                Rs. @item.Product.Price.ToString("N0")
+                            </td>
+
+
+                            <!-- QUANTITY UPDATE -->
+
+                            <td>
+
+                                <form asp-controller="Cart"
+                                      asp-action="UpdateQuantity"
+                                      method="post"
+                                      class="d-flex align-items-center gap-2">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="cartItemId"
+                                           value="@item.CartItemId" />
+
+                                    <input type="number"
+                                           name="quantity"
+                                           value="@item.Quantity"
+                                           min="1"
+                                           max="@item.Product.StockQuantity"
+                                           class="form-control cart-quantity-input"
+                                           required />
+
+                                    <button type="submit"
+                                            class="btn cart-update-btn btn-sm">
+
+                                        Update
+
+                                    </button>
+
+                                </form>
+
+                                @if (item.Product.StockQuantity <= 0)
+                                {
+                                    <small class="text-danger">
+                                        Out of stock
+                                    </small>
+                                }
+
+                            </td>
+
+
+                            <!-- SUBTOTAL -->
+
+                            <td class="fw-bold">
+
+                                Rs. @((item.Product.Price * item.Quantity).ToString("N0"))
+
+                            </td>
+
+
+                            <!-- REMOVE -->
+
+                            <td>
+
+                                <form asp-controller="Cart"
+                                      asp-action="Remove"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@item.CartItemId" />
+
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm cart-remove-btn">
+
+                                        <i class="fas fa-trash"></i>
+                                        Remove
+
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- CART SUMMARY -->
+
+        <div class="row justify-content-end">
+
+            <div class="col-md-5">
+
+                <div class="cart-summary">
+
+                    <h4 class="mb-4">
+                        Order Summary
+                    </h4>
+
+                    <div class="d-flex justify-content-between mb-3">
+
+                        <span>Total Items</span>
+
+                        <strong>
+                            @cartItems.Sum(x => x.Quantity)
+                        </strong>
+
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+
+                        <span>Subtotal</span>
+
+                        <strong>
+                            Rs. @grandTotal.ToString("N0")
+                        </strong>
+
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between mb-4">
+
+                        <h5>Grand Total</h5>
+
+                        <h5 class="cart-total">
+                            Rs. @grandTotal.ToString("N0")
+                        </h5>
+
+                    </div>
+
+
+                    <a asp-controller="Product"
+                       asp-action="Index"
+                       class="continue-btn mb-2">
+
+                        Continue Shopping
+
+                    </a>
+
+
+                    <a asp-controller="Checkout"
+                       asp-action="Index"
+                       class="checkout-btn">
+
+                        Proceed to Checkout
+                        <i class="fas fa-arrow-right"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>

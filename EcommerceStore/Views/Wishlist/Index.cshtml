@@ -1,0 +1,75 @@
+﻿@model IEnumerable<EcommerceStore.Models.Wishlist>
+
+@{
+    ViewData["Title"] = "My Wishlist";
+}
+
+<div class="container mt-4">
+    <h2>My Wishlist ❤️</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info mt-3">
+            Your wishlist is empty.
+        </div>
+    }
+    else
+    {
+        <div class="row mt-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+
+                        @if (!string.IsNullOrEmpty(item.Product.ImageUrl))
+                        {
+                            <img src="@item.Product.ImageUrl"
+                                 class="card-img-top"
+                                 style="height:200px; object-fit:cover;" />
+                        }
+
+                        <div class="card-body">
+                            <h5>@item.Product.ProductName</h5>
+
+                            <p>@item.Product.Description</p>
+
+                            <h6 class="text-success">
+                                Rs. @item.Product.Price
+                            </h6>
+
+                            <p>
+                                Category: @item.Product.Category?.CategoryName
+                            </p>
+
+                            <form asp-controller="Cart"
+                                  asp-action="AddToCart"
+                                  method="post">
+                                <input type="hidden"
+                                       name="productId"
+                                       value="@item.ProductId" />
+
+                                <button type="submit"
+                                        class="btn btn-dark">
+                                    Add to Cart
+                                </button>
+                            </form>
+
+                            <form asp-action="Remove"
+                                  method="post"
+                                  class="mt-2">
+                                <input type="hidden"
+                                       name="id"
+                                       value="@item.WishlistId" />
+
+                                <button type="submit"
+                                        class="btn btn-danger">
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

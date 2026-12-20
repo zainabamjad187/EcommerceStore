@@ -1,0 +1,248 @@
+﻿@using System.Linq
+@using System.Collections.Generic
+@using EcommerceStore.Models
+
+@{
+    ViewData["Title"] = "Sales Reports";
+
+    // Convert dynamic ViewBag data into safe collections
+    IEnumerable<dynamic> monthlySales =
+        ViewBag.MonthlySales as IEnumerable<dynamic>
+        ?? Enumerable.Empty<dynamic>();
+
+    IEnumerable<Order> recentOrders =
+        ViewBag.RecentOrders as IEnumerable<Order>
+        ?? Enumerable.Empty<Order>();
+
+    decimal totalRevenue = Convert.ToDecimal(ViewBag.TotalRevenue ?? 0m);
+
+    int totalOrders = Convert.ToInt32(ViewBag.TotalOrders ?? 0);
+    int deliveredOrders = Convert.ToInt32(ViewBag.DeliveredOrders ?? 0);
+    int cancelledOrders = Convert.ToInt32(ViewBag.CancelledOrders ?? 0);
+    int pendingOrders = Convert.ToInt32(ViewBag.PendingOrders ?? 0);
+    int processingOrders = Convert.ToInt32(ViewBag.ProcessingOrders ?? 0);
+    int shippedOrders = Convert.ToInt32(ViewBag.ShippedOrders ?? 0);
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Sales Reports</h2>
+            <p class="text-muted">Luxe Jewellery - Business Performance</p>
+        </div>
+
+        <button type="button" class="btn btn-dark" onclick="window.print()">
+            Print Report
+        </button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Total Orders</h6>
+                <h3 class="fw-bold">@totalOrders</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Total Revenue</h6>
+                <h3 class="fw-bold">
+                    Rs. @totalRevenue.ToString("N2")
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Delivered Orders</h6>
+                <h3 class="fw-bold">@deliveredOrders</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Cancelled Orders</h6>
+                <h3 class="fw-bold">@cancelledOrders</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Order Status -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Order Status Summary</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row text-center g-3">
+
+                <div class="col-md-3">
+                    <h6 class="text-muted">Pending</h6>
+                    <h4>@pendingOrders</h4>
+                </div>
+
+                <div class="col-md-3">
+                    <h6 class="text-muted">Processing</h6>
+                    <h4>@processingOrders</h4>
+                </div>
+
+                <div class="col-md-3">
+                    <h6 class="text-muted">Shipped</h6>
+                    <h4>@shippedOrders</h4>
+                </div>
+
+                <div class="col-md-3">
+                    <h6 class="text-muted">Delivered</h6>
+                    <h4>@deliveredOrders</h4>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Sales -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Monthly Sales Report</h5>
+        </div>
+
+        <div class="card-body table-responsive">
+
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Month</th>
+                        <th>Year</th>
+                        <th>Total Orders</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (monthlySales.Any())
+                    {
+                        foreach (var item in monthlySales)
+                        {
+                            if (item != null)
+                            {
+                                <tr>
+                                    <td>
+                                        @System.Globalization.CultureInfo.CurrentCulture
+                                        .DateTimeFormat.GetMonthName((int)item.Month)
+                                    </td>
+
+                                    <td>@item.Year</td>
+
+                                    <td>@item.TotalOrders</td>
+
+                                    <td>
+                                        Rs. @(((decimal)item.Revenue).ToString("N2"))
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">
+                                No sales records available.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Recent Orders</h5>
+        </div>
+
+        <div class="card-body table-responsive">
+
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Order Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (recentOrders.Any())
+                    {
+                        foreach (var order in recentOrders)
+                        {
+                            <tr>
+                                <td>@order.OrderNumber</td>
+
+                                <td>
+                                    @(order.User?.FullName ?? "N/A")
+                                </td>
+
+                                <td>
+                                    @order.OrderDate.ToString("dd-MMM-yyyy")
+                                </td>
+
+                                <td>
+                                    Rs. @order.TotalAmount.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @order.Status
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">
+                                No orders available.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<style>
+    @@media print {
+        button {
+            display: none !important;
+        }
+
+        .card {
+            break-inside: avoid;
+        }
+    }
+</style>
+
+
