@@ -33,5 +33,18 @@ jobs:
       - name: Run Automated Tests
         run: dotnet test EcommerceStore.slnx --no-build --configuration Release
 
-      - name: Build Docker Image
-        run: docker build -t ecommercestore-web:${{ github.sha }} -f EcommerceStore/Dockerfile EcommerceStore
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Publish Docker Image
+        env:
+          IMAGE_NAME: ghcr.io/zainabamjad187/ecommercestore
+        run: |
+          docker build -t "$IMAGE_NAME:latest" -t "$IMAGE_NAME:${GITHUB_SHA}" -f EcommerceStore/Dockerfile EcommerceStore
+          docker push "$IMAGE_NAME:latest"
+          docker push "$IMAGE_NAME:${GITHUB_SHA}"
+
